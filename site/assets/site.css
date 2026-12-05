@@ -269,4 +269,5 @@ main + .site-footer, main{margin-bottom:0!important}
 .footer-assinar label{position:absolute;left:-9999px}
 .footer-assinar input{background:#fff!important;color:#222!important;border:0!important}
 .footer-assinar button{background:#a84a2b!important;color:#fff!important;border:0}
-.footer-assinar .tfp-aviso{font-size:13px;opacity:.85;text-align:center;margin-top:10px}
+.footer-assinar .tfp-aviso{font-size:12px;opacity:.85;text-align:center;margin-top:10px;white-space:nowrap}
+@media (max-width:600px){.footer-assinar .tfp-aviso{white-space:normal}}
