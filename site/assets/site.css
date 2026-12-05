@@ -226,3 +226,5 @@ hr.wp-block-separator{border-top-width:2px}
 .nav-main .nav-assinar a:hover,.nav-footer .nav-assinar a:hover{color:var(--wp--preset--color--theme-1);background:var(--wp--preset--color--theme-4);border-color:var(--wp--preset--color--theme-4)}
 .tfp-artigo-cabecalho .wp-block-post-featured-image img{width:100%;aspect-ratio:4/3;object-fit:cover}
 #assinar{scroll-margin-top:2rem}
+.tfp-comentarios{margin:0 auto 64px;max-width:680px}
+.tfp-comentarios h3{text-align:center;margin-bottom:1rem}

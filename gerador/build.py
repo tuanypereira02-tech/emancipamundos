@@ -269,7 +269,10 @@ for p in posts:
 <div class="tfp-assinar-bloco constrained"><hr class="wp-block-separator is-style-wide">
 <h3 class="has-text-align-center">Receba as próximas escritas</h3>
 <p class="has-text-align-center tfp-assinar-sub">Assine gratuitamente para receber novos textos de Tuany Flesch Pereira por e-mail.</p>
-{SUBSCRIBE.replace('{n}', 'post')}</div>"""
+{SUBSCRIBE.replace('{n}', 'post')}</div>
+<section class="tfp-comentarios constrained" aria-label="Comentários"><h3>Comentários</h3>
+<script src="https://giscus.app/client.js" data-repo="tuanypereira02-tech/emancipamundos" data-repo-id="R_kgDORz1l4w" data-category="Announcements" data-category-id="DIC_kwDORz1l484DMvxU" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="pt" data-loading="lazy" crossorigin="anonymous" async></script>
+</section>"""
     write(post_path(p), layout(title_tag, desc, post_path(p), body, og_img=src,
                                body_class=f"single-post postid-{p['id']}", og_type="article"))
 
