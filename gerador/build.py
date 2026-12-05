@@ -68,7 +68,17 @@ def upload_path(u):
     """URL absoluta de mídia -> caminho local /wp-content/uploads/..."""
     return re.sub(r"^https?://emancipamundos\.com", "", u)
 
+# Capas criadas depois da migração (slug -> (arquivo em gerador/capas, caminho publicado, texto alternativo))
+CAPAS = {
+    "rap-letramento-critico-formacao-saude": ("rap-que-ensina.webp", "/wp-content/uploads/2026/12/rap-que-ensina.webp",
+        "Ilustração em traço fino sobre fundo verde-escuro: microfone com ondas sonoras cujo cabo vira um estetoscópio, ao lado de um caderno e de um ramo de folhas, com pontos terracota"),
+}
+# Posts que já têm imagem própria no topo do texto: a capa aparece só nas listas
+SEM_CAPA_NA_PAGINA = {"entre-portas-cuidado-saude-relacoes-humanas"}
+
 def thumb(p):
+    if p.get("slug") in CAPAS:
+        return CAPAS[p["slug"]][1], CAPAS[p["slug"]][2]
     tid = p["meta"].get("_thumbnail_id")
     if tid and int(tid) in by_id:
         a = by_id[int(tid)]
@@ -280,7 +290,7 @@ for p in posts:
     src, alt = thumb(p)
     title_tag = p["meta"].get("jetpack_seo_html_title") or f"{p['title']} | Tuany Flesch Pereira"
     desc = p["meta"].get("advanced_seo_description") or p["excerpt"]
-    fig = f'<figure class="wp-block-post-featured-image"><img src="{url(src)}" alt="{esc(alt)}"></figure>' if src else ""
+    fig = f'<figure class="wp-block-post-featured-image"><img src="{url(src)}" alt="{esc(alt)}"></figure>' if src and p["slug"] not in SEM_CAPA_NA_PAGINA else ""
     body = f"""<div class="spacer-30"></div>
 <div class="tfp-artigo-cabecalho constrained">
 <h1 class="wp-block-post-title">{esc(p['title'])}</h1>
@@ -356,6 +366,10 @@ imgs = sorted({upload_path(i["url"]) for i in items if i["type"] == "attachment"
 with open(os.path.join(HERE, "imagens-esperadas.txt"), "w") as f:
     f.write("\n".join(imgs) + "\n")
 open(os.path.join(OUT, ".nojekyll"), "w").close()
+for arq, destino, _ in CAPAS.values():
+    d = os.path.join(OUT, destino.strip("/"))
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    shutil.copy(os.path.join(HERE, "capas", arq), d)
 if not BASE:
     open(os.path.join(OUT, "CNAME"), "w").write("emancipamundos.com\n")
 print(f"{len(posts)} posts, {len(pages)} páginas, {len(cats)} categorias, {len(tags)} tags, {len(imgs)} imagens esperadas")
