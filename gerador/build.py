@@ -333,4 +333,6 @@ imgs = sorted({upload_path(i["url"]) for i in items if i["type"] == "attachment"
 with open(os.path.join(HERE, "imagens-esperadas.txt"), "w") as f:
     f.write("\n".join(imgs) + "\n")
 open(os.path.join(OUT, ".nojekyll"), "w").close()
+if not BASE:
+    open(os.path.join(OUT, "CNAME"), "w").write("emancipamundos.com\n")
 print(f"{len(posts)} posts, {len(pages)} páginas, {len(cats)} categorias, {len(tags)} tags, {len(imgs)} imagens esperadas")
