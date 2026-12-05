@@ -108,6 +108,7 @@ DONATIONS = """<div class="tfp-pix">
 _sub_n = [0]
 # Correções de texto feitas depois da migração (aplicadas sobre a exportação do WordPress)
 CORRECOES = [
+    ('<h2 class="wp-block-heading alignwide has-large-font-size">Por onde começar</h2>','<h2 class="wp-block-heading alignwide has-large-font-size tfp-comecar">Por onde começar</h2>'),
     # 05/12/2026 — linguagem antirracista: evitar "claro/clara" como sinônimo de positivo/evidente
     ("No papel, a proposta é clara.", "No papel, a proposta está explícita."),
     ("uma continuidade bastante clara", "uma continuidade bastante evidente"),

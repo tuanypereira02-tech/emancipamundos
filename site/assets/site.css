@@ -228,3 +228,13 @@ hr.wp-block-separator{border-top-width:2px}
 #assinar{scroll-margin-top:2rem}
 .tfp-comentarios{margin:0 auto 64px;max-width:680px}
 .tfp-comentarios h3{text-align:center;margin-bottom:1rem}
+/* Por onde começar: cartões */
+.wp-block-group:has(> .tfp-comecar) > .wp-block-columns{gap:24px}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column{position:relative;background:#fff;border:1px solid rgba(31,58,46,.12);border-top:4px solid #2f6b4f;padding:28px 28px 56px;transition:transform .2s,box-shadow .2s}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(31,58,46,.12)}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column h3{margin:0 0 12px}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column h3 a{text-decoration:none;color:#1f3a2e}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column h3 a::after{content:"Ler →";position:absolute;left:28px;bottom:22px;font-family:Inter,sans-serif;font-size:14px;letter-spacing:.04em;color:#2f6b4f}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column h3 a::before{content:"";position:absolute;inset:0}
+.wp-block-group:has(> .tfp-comecar) .wp-block-column p{margin:0;color:#444}
+.tfp-comecar{margin-bottom:28px}
