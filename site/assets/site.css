@@ -255,3 +255,11 @@ hr.wp-block-separator{border-top-width:2px}
 html,body{overflow-x:hidden}
 .tfp-temas .wp-block-column figure,.tfp-temas .wp-block-column img{display:none!important}
 .tfp-temas .wp-block-column{background:none!important;border:0!important;padding:0!important}
+/* rodapé separado da caixa de assinatura */
+.site-footer{background:#1f3a2e!important;color:#e9e4d8!important;padding:40px 24px 32px!important;margin-top:0!important}
+.site-footer *{color:#e9e4d8!important}
+.site-footer a{text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.site-footer svg{fill:#e9e4d8!important}
+.page-inicio > .wp-block-group.alignfull:last-child{padding-bottom:var(--wp--preset--spacing--50)!important}
+main + .site-footer, main{margin-bottom:0!important}
