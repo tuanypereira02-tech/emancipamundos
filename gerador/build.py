@@ -1,3 +1,4 @@
+import urllib.parse
 #!/usr/bin/env python3
 """Gera o site estático emancipamundos a partir da exportação WXR do WordPress.
 
@@ -310,8 +311,9 @@ for p in posts:
 <div class="wp-block-post-content entry-content constrained">{clean(p['content'])}</div>
 <div class="tfp-sobre-autora"><p class="tfp-sa-titulo">Sobre a autora</p>
 <p><strong>Tuany Flesch Pereira</strong> é enfermeira há mais de 15 anos, mestra em Saúde Coletiva e especialista em Saúde da Família e em Terapia Intensiva. Escreve sobre saúde, território, ambiente, cuidado e neurodiversidade. <a href="{url('/sobre/')}">Conheça a trajetória</a> · <a href="https://www.instagram.com/tuanyfp/">Instagram</a></p></div>
-<section class="tfp-comentarios constrained" aria-label="Comentários"><h3>Comentários</h3>
-<script src="https://giscus.app/client.js" data-repo="tuanypereira02-tech/emancipamundos" data-repo-id="R_kgDORz1l4w" data-category="Announcements" data-category-id="DIC_kwDORz1l484DMvxU" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="https://emancipamundos.com/assets/giscus.css" data-lang="pt" data-loading="lazy" crossorigin="anonymous" async></script>
+<section class="tfp-comentarios constrained" aria-label="Comentários"><h3>Comente este texto</h3>
+<p>Sua leitura importa. Escreva o que este texto despertou em você, sem cadastro: o comentário chega direto por e-mail.</p>
+<p><a class="tfp-comentar-btn" href="mailto:contato@emancipamundos.com?subject={urllib.parse.quote('Comentário: ' + p['title'])}">Enviar comentário por e-mail</a></p>
 </section>"""
     write(post_path(p), layout(title_tag, desc, post_path(p), body, og_img=src,
                                body_class=f"single-post postid-{p['id']}", og_type="article"))

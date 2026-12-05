@@ -278,3 +278,9 @@ main + .site-footer, main{margin-bottom:0!important}
 .footer-titulo{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px;flex-wrap:wrap}
 .footer-titulo h4{margin:0 !important}
 .footer-titulo .social{margin:0}
+
+.tfp-comentarios{text-align:center;border-top:1px solid #C9B89C;padding-top:2rem}
+.tfp-comentarios h3{font-family:Georgia,serif;font-weight:400;color:#1F3A30}
+.tfp-comentarios p{color:#5E5A50}
+.tfp-comentar-btn{display:inline-block;background:#A84B2A;color:#F8F5EF !important;text-decoration:none !important;padding:.7rem 1.4rem;border-radius:4px;font-family:Georgia,serif}
+.tfp-comentar-btn:hover{background:#8E3E22}
