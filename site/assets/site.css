@@ -247,3 +247,5 @@ hr.wp-block-separator{border-top-width:2px}
 .tfp-temas .wp-block-column h3{margin:0;font-size:15px!important;font-family:Inter,sans-serif}
 .tfp-temas .wp-block-column h3 a{display:inline-block;padding:10px 20px;border:1px solid #2f6b4f;border-radius:999px;text-decoration:none;color:#1f3a2e;transition:background .2s,color .2s}
 .tfp-temas .wp-block-column h3 a:hover{background:#2f6b4f;color:#fff}
+.wp-block-post-template.is-layout-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:24px}
+.wp-block-post-template.is-layout-grid > li.wp-block-post{padding:28px!important}

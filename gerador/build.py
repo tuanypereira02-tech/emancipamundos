@@ -91,7 +91,7 @@ SUBSCRIBE = """<div class="tfp-assinar">
 <label for="tfp-email-{n}">Seu e-mail</label>
 <div class="tfp-assinar-linha"><input id="tfp-email-{n}" type="email" name="email" placeholder="voce@exemplo.com" required>
 <button type="submit">Assinar</button></div>
-<p class="tfp-aviso">Gratuito. Você recebe um e-mail só quando houver texto novo e pode cancelar quando quiser.</p>
+<p class="tfp-aviso">Gratuito e sem spam: um e-mail só quando houver texto novo. Cancele quando quiser.</p>
 </form></div>"""
 
 CONTACT = """<div class="tfp-contato">
@@ -173,7 +173,6 @@ def footer():
     return f"""<footer class="site-footer is-style-section-1"><div class="footer-inner">
 <h3 class="has-text-align-center">Tuany Flesch Pereira</h3>
 <p class="has-text-align-center">Saúde, território, ambiente, ciência, cultura e liberdade.</p>
-<p class="has-text-align-center has-small-font-size"><em>Nossas histórias encostam nas histórias de outros sem precisarem se tornar iguais.</em></p>
 <ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul>
 <p class="has-text-align-center"><a href="mailto:contato@emancipamundos.com">contato@emancipamundos.com</a></p>
 {nav_html(None, 'nav-footer')}
