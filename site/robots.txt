@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://emancipamundos.com/sitemap.xml

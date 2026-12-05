@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Gera o site estático emancipamundos a partir da exportação WXR do WordPress.
+
+Uso: python3 build.py <arquivo.xml> <pasta_saida> [base]
+  base: prefixo de caminho ("" para o domínio próprio, "/emancipamundos" para o teste no github.io)
+"""
+import sys, os, re, html, shutil, json
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from email.utils import format_datetime
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+BASE = sys.argv[3] if len(sys.argv) > 3 else ""
+SITE = "https://emancipamundos.com"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+NS = {"wp": "http://wordpress.org/export/1.2/",
+      "content": "http://purl.org/rss/1.0/modules/content/",
+      "excerpt": "http://wordpress.org/export/1.2/excerpt/"}
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+         "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+root = ET.parse(SRC).getroot()
+chan = root.find("channel")
+
+def t(el, path):
+    x = el.find(path, NS)
+    return (x.text or "") if x is not None else ""
+
+cats = {}
+for c in chan.findall("wp:category", NS):
+    cats[t(c, "wp:category_nicename")] = {"name": t(c, "wp:cat_name"),
+                                          "desc": t(c, "wp:category_description")}
+
+items = []
+for it in chan.findall("item"):
+    meta = {}
+    for m in it.findall("wp:postmeta", NS):
+        meta[t(m, "wp:meta_key")] = t(m, "wp:meta_value")
+    items.append({
+        "id": int(t(it, "wp:post_id")), "title": t(it, "title"), "link": t(it, "link"),
+        "type": t(it, "wp:post_type"), "status": t(it, "wp:status"), "slug": t(it, "wp:post_name"),
+        "date": t(it, "wp:post_date"), "date_gmt": t(it, "wp:post_date_gmt"),
+        "modified_gmt": t(it, "wp:post_modified_gmt"),
+        "content": t(it, "content:encoded"), "excerpt": t(it, "excerpt:encoded"),
+        "url": t(it, "wp:attachment_url"), "meta": meta,
+        "cats": [c.get("nicename") for c in it.findall("category") if c.get("domain") == "category"],
+        "tags": [(c.get("nicename"), c.text) for c in it.findall("category") if c.get("domain") == "post_tag"],
+    })
+by_id = {i["id"]: i for i in items}
+posts = sorted([i for i in items if i["type"] == "post" and i["status"] == "publish"],
+               key=lambda p: p["date"], reverse=True)
+pages = {i["slug"]: i for i in items if i["type"] == "page" and i["status"] == "publish"}
+parts = {i["slug"]: i for i in items if i["type"] in ("wp_template_part", "wp_template")}
+
+def esc(s): return html.escape(s, quote=True)
+def url(path): return BASE + path
+
+def post_path(p):
+    d = p["date"][:10].split("-")
+    return f"/{d[0]}/{d[1]}/{d[2]}/{p['slug']}/"
+
+def data_br(p):
+    d = datetime.strptime(p["date"][:10], "%Y-%m-%d")
+    return f"{d.day} de {MESES[d.month-1]} de {d.year}"
+
+def upload_path(u):
+    """URL absoluta de mídia -> caminho local /wp-content/uploads/..."""
+    return re.sub(r"^https?://emancipamundos\.com", "", u)
+
+def thumb(p):
+    tid = p["meta"].get("_thumbnail_id")
+    if tid and int(tid) in by_id:
+        a = by_id[int(tid)]
+        return upload_path(a["url"]), a["meta"].get("_wp_attachment_image_alt", "")
+    return None, ""
+
+# ---------- limpeza do conteúdo dos blocos ----------
+SUBSCRIBE = """<div class="tfp-assinar">
+<form class="tfp-assinar-form" action="https://formspree.io/" onsubmit="return false" aria-label="Assinar por e-mail">
+<label for="tfp-email-{n}">Seu e-mail</label>
+<div class="tfp-assinar-linha"><input id="tfp-email-{n}" type="email" placeholder="voce@exemplo.com" required>
+<button type="submit" disabled title="Em configuração (follow.it)">Assinar</button></div>
+<p class="tfp-aviso">Assinatura por e-mail em configuração. Enquanto isso, escreva para <a href="mailto:contato@emancipamundos.com">contato@emancipamundos.com</a>.</p>
+</form></div>"""
+
+CONTACT = """<div class="tfp-contato">
+<p>Envie a proposta por e-mail, com o assunto, o público e a data:</p>
+<p><a class="wp-block-button__link wp-element-button" href="mailto:contato@emancipamundos.com?subject=Proposta%20de%20palestra%2Fparceria%20pelo%20site">Enviar proposta por e-mail</a></p>
+</div>"""
+
+DONATIONS = """<div class="tfp-pix">
+<h3>Apoie com PIX</h3>
+<p>Qualquer valor ajuda. A chave PIX será publicada aqui em breve.</p>
+</div>"""
+
+_sub_n = [0]
+def clean(h):
+    def sub(_):
+        _sub_n[0] += 1
+        return SUBSCRIBE.replace("{n}", str(_sub_n[0]))
+    h = re.sub(r"<!-- wp:jetpack/subscriptions[^>]*/-->", sub, h)
+    h = re.sub(r"<!-- wp:jetpack/contact-form.*?<!-- /wp:jetpack/contact-form -->", CONTACT, h, flags=re.S)
+    h = re.sub(r"<!-- wp:jetpack/donations.*?<!-- /wp:jetpack/donations -->", DONATIONS, h, flags=re.S)
+    h = re.sub(r"<!-- /?wp:[^>]*?-->", "", h)        # comentários de bloco
+    h = rewrite(h)
+    return h
+
+def rewrite(h):
+    # imagens redimensionadas (ex.: -1024x747.png) -> original, pois só os originais vêm na exportação de mídia
+    h = re.sub(r"(/wp-content/uploads/\d{4}/\d{2}/[^\"'\s]+?)-\d+x\d+(\.(?:png|jpe?g|webp))", r"\1\2", h)
+    h = re.sub(r"https?://emancipamundos\.com(?=\"|')", "/", h)
+    h = re.sub(r"https?://emancipamundos\.com(?=/)", "", h)
+    if BASE:
+        h = re.sub(r'(href|src)="/(?!/)', rf'\1="{BASE}/', h)
+    return h
+
+# ---------- partes do tema ----------
+NAV = [("Início", "/"), ("Escritas", "/escritas/"), ("Sobre", "/sobre/"),
+       ("Parcerias", "/parcerias/"), ("Apoie", "/apoie/")]
+
+def nav_html(current, cls):
+    li = "".join(f'<li><a href="{url(p)}"{" aria-current=page" if p == current else ""}>{esc(n)}</a></li>' for n, p in NAV)
+    return f'<nav class="{cls}" aria-label="Navegação principal"><ul>{li}</ul></nav>'
+
+def header(current):
+    return f"""<header class="site-header"><div class="alignwide header-row">
+<p class="wp-block-site-title"><a href="{url('/')}" rel="home">Tuany Flesch Pereira</a></p>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+<div id="menu-principal">{nav_html(current, 'nav-main')}</div>
+</div></header>"""
+
+IG = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 4.6c2.4 0 2.7 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1.9.1 1.2.1 3.6s0 2.7-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-.9.1-1.2.1-3.6.1s-2.7 0-3.6-.1C6 19.2 4.9 18 4.8 15.6c-.1-.9-.1-1.2-.1-3.6s0-2.7.1-3.6C4.9 6 6 4.8 8.4 4.7c.9-.1 1.2-.1 3.6-.1zM12 3c-2.4 0-2.7 0-3.7.1C5 3.2 3.2 5 3.1 8.3 3 9.3 3 9.6 3 12s0 2.7.1 3.7c.1 3.3 1.9 5.1 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.3-.1 5.1-1.9 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7C20.8 5 19 3.2 15.7 3.1 14.7 3 14.4 3 12 3zm0 4.4a4.6 4.6 0 100 9.2 4.6 4.6 0 000-9.2zM12 15a3 3 0 110-6 3 3 0 010 6zm4.8-8.9a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z"/></svg>'
+RSS = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M2 8.7V11c5.5 0 10 4.5 10 10h2.3C14.3 14.2 8.8 8.7 2 8.7zM2 4v2.3C10.1 6.3 16.7 12.9 16.7 21H19C19 11.6 11.4 4 2 4zm2.2 12.6a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z"/></svg>'
+
+def footer():
+    return f"""<footer class="site-footer is-style-section-1"><div class="footer-inner">
+<h3 class="has-text-align-center">Tuany Flesch Pereira</h3>
+<p class="has-text-align-center">Saúde, território, ambiente, ciência, cultura e liberdade.</p>
+<p class="has-text-align-center has-small-font-size"><em>Nossas histórias encostam nas histórias de outros sem precisarem se tornar iguais.</em></p>
+<ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul>
+<p class="has-text-align-center"><a href="mailto:contato@emancipamundos.com">contato@emancipamundos.com</a></p>
+{nav_html(None, 'nav-footer')}
+<p class="has-text-align-center has-small-font-size">© Tuany Flesch Pereira</p>
+</div></footer>"""
+
+def layout(title, desc, path, body, current=None, og_img=None, body_class="", og_type="website"):
+    canon = SITE + path
+    img = f'<meta property="og:image" content="{SITE}{og_img}">' if og_img else ""
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{canon}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canon}">
+<meta property="og:site_name" content="Tuany Flesch Pereira">
+<meta property="og:locale" content="pt_BR">
+{img}
+<link rel="alternate" type="application/rss+xml" title="Tuany Flesch Pereira" href="{url('/feed/')}">
+<link rel="icon" href="{url('/wp-content/uploads/2026/09/Gato-negro-emblema.png')}">
+<link rel="stylesheet" href="{url('/assets/site.css')}">
+</head>
+<body class="{body_class}">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+{header(current)}
+<main id="conteudo">
+{body}
+</main>
+{footer()}
+<script src="{url('/assets/site.js')}" defer></script>
+</body>
+</html>
+"""
+
+def write(path, content):
+    fp = os.path.join(OUT, path.strip("/"), "index.html") if path.endswith("/") else os.path.join(OUT, path.strip("/"))
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    with open(fp, "w", encoding="utf-8") as f:
+        f.write(content)
+
+# ---------- componentes de listagem ----------
+def card_grid(ps):
+    lis = []
+    for p in ps:
+        src, alt = thumb(p)
+        img = f'<figure class="wp-block-post-featured-image"><a href="{url(post_path(p))}" tabindex="-1"><img src="{url(src)}" alt="{esc(alt)}" loading="lazy"></a></figure>' if src else ""
+        lis.append(f"""<li class="wp-block-post">{img}
+<h3 class="wp-block-post-title"><a href="{url(post_path(p))}">{esc(p['title'])}</a></h3>
+<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">{esc(p['excerpt'])}</p>
+<p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="{url(post_path(p))}">Continuar lendo →</a></p></div>
+<div class="wp-block-post-date"><time datetime="{p['date'][:10]}">{data_br(p)}</time></div></li>""")
+    return '<ul class="wp-block-post-template is-layout-grid">' + "".join(lis) + "</ul>"
+
+def post_list(ps):
+    out = []
+    for p in ps:
+        out.append(f"""<article class="lista-item"><div class="wp-block-post-date has-small-font-size"><time datetime="{p['date'][:10]}">{data_br(p)}</time></div>
+<h2 class="has-large-font-size"><a href="{url(post_path(p))}">{esc(p['title'])}</a></h2>
+<p class="has-small-font-size">{esc(p['excerpt'])} <a href="{url(post_path(p))}">Continuar lendo</a></p></article>""")
+    return "".join(out)
+
+# ---------- geração ----------
+if os.path.exists(OUT):
+    for n in os.listdir(OUT):
+        if n in (".git", "wp-content"):
+            continue
+        fp = os.path.join(OUT, n)
+        shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
+os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+for a in ("site.css", "site.js"):
+    shutil.copy(os.path.join(HERE, a), os.path.join(OUT, "assets", a))
+
+# Início
+inicio = pages["inicio"]
+h = clean(inicio["content"])
+# a consulta "Escritas recentes" (query block) é renderizada aqui
+h = h.replace('<div class="wp-block-query alignwide">', '<div class="wp-block-query alignwide">' + card_grid(posts[:3]), 1)
+h = re.sub(r'(<h2 class="wp-block-heading has-text-align-center has-large-font-size">Receba as próximas escritas por e-mail</h2>\s*<p class="has-text-align-center">Envio apenas quando houver texto novo.</p>)',
+           r"\1" + SUBSCRIBE.replace("{n}", "home"), h)
+h = h.replace("<p></p>", "")
+write("/", layout("Tuany Flesch Pereira — Escritas em movimento: saúde, território e liberdade",
+                  "Ensaios de Tuany Flesch Pereira, enfermeira e mestra em Saúde Coletiva, sobre saúde coletiva, justiça ambiental, território, cuidado e neurodiversidade.",
+                  "/", f'<div class="entry-content page-inicio">{h}</div>', current="/", body_class="home"))
+
+# Escritas (todas)
+esc_body = f"""<div class="page-hero is-style-section-1"><div class="inner">
+<h1 class="has-text-align-center has-x-large-font-size">Escritas</h1>
+<p class="has-text-align-center has-medium-font-size">Ensaios, leituras e reflexões sobre saúde, território, ambiente, ciência, cultura e liberdade.</p>
+</div></div>
+<div class="alignwide lista-wrap">{card_grid(posts)}</div>"""
+write("/escritas/", layout("Escritas | Tuany Flesch Pereira", pages["escritas"]["meta"].get("advanced_seo_description", ""),
+                           "/escritas/", esc_body, current="/escritas/"))
+
+# Páginas simples
+for slug, cur in (("sobre", "/sobre/"), ("parcerias", "/parcerias/"), ("apoie", "/apoie/")):
+    pg = pages[slug]
+    title = pg["meta"].get("jetpack_seo_html_title") or f"{pg['title']} | Tuany Flesch Pereira"
+    body = clean(pg["content"])
+    if slug == "apoie":
+        body = '<h1 class="screen-reader-text">Apoie</h1>' + body
+    src, _ = thumb(pg)
+    write(f"/{slug}/", layout(title, pg["meta"].get("advanced_seo_description", ""), f"/{slug}/",
+                              f'<div class="entry-content page-{slug}">{body}</div>', current=cur, og_img=src))
+
+# Posts
+for p in posts:
+    src, alt = thumb(p)
+    title_tag = p["meta"].get("jetpack_seo_html_title") or f"{p['title']} | Tuany Flesch Pereira"
+    desc = p["meta"].get("advanced_seo_description") or p["excerpt"]
+    fig = f'<figure class="wp-block-post-featured-image"><img src="{url(src)}" alt="{esc(alt)}"></figure>' if src else ""
+    body = f"""<div class="spacer-30"></div>
+<div class="tfp-artigo-cabecalho constrained">
+<h1 class="wp-block-post-title">{esc(p['title'])}</h1>
+<div class="tfp-artigo-meta"><p class="tfp-autoria">Tuany Flesch Pereira</p><div class="wp-block-post-date"><time datetime="{p['date'][:10]}">{data_br(p)}</time></div></div>
+{fig}
+</div>
+<div class="wp-block-post-content entry-content constrained">{clean(p['content'])}</div>
+<div class="tfp-sobre-autora"><p class="tfp-sa-titulo">Sobre a autora</p>
+<p><strong>Tuany Flesch Pereira</strong> é enfermeira há mais de 15 anos, mestra em Saúde Coletiva e especialista em Saúde da Família e em Terapia Intensiva. Escreve sobre saúde, território, ambiente, cuidado e neurodiversidade. <a href="{url('/sobre/')}">Conheça a trajetória</a> · <a href="https://www.instagram.com/tuanyfp/">Instagram</a></p></div>
+<div class="tfp-assinar-bloco constrained"><hr class="wp-block-separator is-style-wide">
+<h3 class="has-text-align-center">Receba as próximas escritas</h3>
+<p class="has-text-align-center tfp-assinar-sub">Assine gratuitamente para receber novos textos de Tuany Flesch Pereira por e-mail.</p>
+{SUBSCRIBE.replace('{n}', 'post')}</div>"""
+    write(post_path(p), layout(title_tag, desc, post_path(p), body, og_img=src,
+                               body_class=f"single-post postid-{p['id']}", og_type="article"))
+
+# Categorias
+for slug, c in cats.items():
+    ps = [p for p in posts if slug in p["cats"]]
+    if not ps:
+        continue
+    body = f"""<div class="page-hero is-style-section-1"><div class="inner">
+<h1 class="has-text-align-center has-x-large-font-size">{esc(c['name'])}</h1>
+<p class="has-text-align-center has-medium-font-size">{esc(c['desc'])}</p></div></div>
+<div class="alignwide lista-wrap">{card_grid(ps)}</div>"""
+    write(f"/category/{slug}/", layout(f"{c['name']} | Tuany Flesch Pereira", c["desc"] or c["name"], f"/category/{slug}/", body))
+
+# Tags
+tags = {}
+for p in posts:
+    for slug, name in p["tags"]:
+        tags.setdefault(slug, [name, []])[1].append(p)
+for slug, (name, ps) in tags.items():
+    body = f"""<div class="page-hero is-style-section-1"><div class="inner"><h1 class="has-text-align-center has-x-large-font-size">{esc(name)}</h1></div></div>
+<div class="alignwide lista-wrap">{card_grid(ps)}</div>"""
+    write(f"/tag/{slug}/", layout(f"{name} | Tuany Flesch Pereira", f"Escritas sobre {name}.", f"/tag/{slug}/", body))
+
+# RSS (servido em /feed/ e /feed.xml)
+def rss():
+    its = []
+    for p in posts[:20]:
+        d = datetime.strptime(p["date_gmt"], "%Y-%m-%d %H:%M:%S")
+        link = SITE + post_path(p)
+        its.append(f"""<item><title>{esc(p['title'])}</title><link>{link}</link><guid isPermaLink="true">{link}</guid>
+<pubDate>{d.strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate><dc:creator>Tuany Flesch Pereira</dc:creator>
+<description>{esc(p['excerpt'])}</description></item>""")
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>Tuany Flesch Pereira</title><link>{SITE}</link><atom:link href="{SITE}/feed/" rel="self" type="application/rss+xml"/>
+<description>Escritas em movimento: saúde, território e liberdade.</description><language>pt-BR</language>
+{''.join(its)}
+</channel></rss>
+"""
+write("/feed/", rss())
+write("/feed.xml", rss())
+
+# Sitemap e robots
+urls = ["/", "/escritas/", "/sobre/", "/parcerias/", "/apoie/"] + [post_path(p) for p in posts] + \
+       [f"/category/{s}/" for s in cats if any(s in p["cats"] for p in posts)]
+write("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
+write("/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+
+# 404
+write("/404.html", layout("Página não encontrada | Tuany Flesch Pereira", "Página não encontrada.", "/404.html",
+      f'<div class="entry-content constrained" style="padding:4rem 0"><h1>Página não encontrada</h1><p>O endereço pode ter mudado. <a href="{url("/escritas/")}">Veja todas as escritas</a>.</p></div>'))
+
+# Lista de imagens esperadas (para conferir a exportação de mídia)
+imgs = sorted({upload_path(i["url"]) for i in items if i["type"] == "attachment"})
+with open(os.path.join(HERE, "imagens-esperadas.txt"), "w") as f:
+    f.write("\n".join(imgs) + "\n")
+open(os.path.join(OUT, ".nojekyll"), "w").close()
+print(f"{len(posts)} posts, {len(pages)} páginas, {len(cats)} categorias, {len(tags)} tags, {len(imgs)} imagens esperadas")
