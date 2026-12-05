@@ -253,3 +253,5 @@ hr.wp-block-separator{border-top-width:2px}
 .wp-block-post-template.is-layout-grid > li.wp-block-post{padding:20px!important;min-width:0}
 .page-inicio > .wp-block-group.alignwide{padding-top:var(--wp--preset--spacing--40)!important;padding-bottom:var(--wp--preset--spacing--30)!important}
 html,body{overflow-x:hidden}
+.tfp-temas .wp-block-column figure,.tfp-temas .wp-block-column img{display:none!important}
+.tfp-temas .wp-block-column{background:none!important;border:0!important;padding:0!important}
