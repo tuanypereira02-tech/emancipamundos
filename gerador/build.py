@@ -251,7 +251,7 @@ if os.path.exists(OUT):
         fp = os.path.join(OUT, n)
         shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-for a in ("site.css", "site.js"):
+for a in ("site.css", "site.js", "giscus.css"):
     shutil.copy(os.path.join(HERE, a), os.path.join(OUT, "assets", a))
 shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "assets", "fonts"), dirs_exist_ok=True)
 
@@ -312,7 +312,7 @@ for p in posts:
 <div class="tfp-sobre-autora"><p class="tfp-sa-titulo">Sobre a autora</p>
 <p><strong>Tuany Flesch Pereira</strong> é enfermeira há mais de 15 anos, mestra em Saúde Coletiva e especialista em Saúde da Família e em Terapia Intensiva. Escreve sobre saúde, território, ambiente, cuidado e neurodiversidade. <a href="{url('/sobre/')}">Conheça a trajetória</a> · <a href="https://www.instagram.com/tuanyfp/">Instagram</a></p></div>
 <section class="tfp-comentarios constrained" aria-label="Comentários"><h3>Comentários</h3>
-<script src="https://giscus.app/client.js" data-repo="tuanypereira02-tech/emancipamundos" data-repo-id="R_kgDORz1l4w" data-category="Announcements" data-category-id="DIC_kwDORz1l484DMvxU" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="pt" data-loading="lazy" crossorigin="anonymous" async></script>
+<script src="https://giscus.app/client.js" data-repo="tuanypereira02-tech/emancipamundos" data-repo-id="R_kgDORz1l4w" data-category="Announcements" data-category-id="DIC_kwDORz1l484DMvxU" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="https://emancipamundos.com/assets/giscus.css" data-lang="pt" data-loading="lazy" crossorigin="anonymous" async></script>
 </section>"""
     write(post_path(p), layout(title_tag, desc, post_path(p), body, og_img=src,
                                body_class=f"single-post postid-{p['id']}", og_type="article"))

@@ -1,0 +1,19 @@
+/* Tema do Giscus no padrão visual do emancipamundos */
+main{
+  --color-prettylights-syntax-comment:#5E5A50;--color-prettylights-syntax-constant:#2F6B55;--color-prettylights-syntax-entity:#1F3A30;--color-prettylights-syntax-storage-modifier-import:#141B17;--color-prettylights-syntax-entity-tag:#2F6B55;--color-prettylights-syntax-keyword:#A84B2A;--color-prettylights-syntax-string:#1F3A30;--color-prettylights-syntax-variable:#A84B2A;--color-prettylights-syntax-brackethighlighter-unmatched:#A84B2A;--color-prettylights-syntax-invalid-illegal-text:#F8F5EF;--color-prettylights-syntax-invalid-illegal-bg:#A84B2A;--color-prettylights-syntax-carriage-return-text:#F8F5EF;--color-prettylights-syntax-carriage-return-bg:#A84B2A;--color-prettylights-syntax-string-regexp:#2F6B55;--color-prettylights-syntax-markup-list:#5E5A50;--color-prettylights-syntax-markup-heading:#1F3A30;--color-prettylights-syntax-markup-italic:#141B17;--color-prettylights-syntax-markup-bold:#141B17;--color-prettylights-syntax-markup-deleted-text:#A84B2A;--color-prettylights-syntax-markup-deleted-bg:#F3E3DC;--color-prettylights-syntax-markup-inserted-text:#1F3A30;--color-prettylights-syntax-markup-inserted-bg:#E3EDE6;--color-prettylights-syntax-markup-changed-text:#A84B2A;--color-prettylights-syntax-markup-changed-bg:#F3E3DC;--color-prettylights-syntax-markup-ignored-text:#ECE4D6;--color-prettylights-syntax-markup-ignored-bg:#2F6B55;--color-prettylights-syntax-meta-diff-range:#2F6B55;--color-prettylights-syntax-brackethighlighter-angle:#5E5A50;--color-prettylights-syntax-sublimelinter-gutter-mark:#C9B89C;--color-prettylights-syntax-constant-other-reference-link:#2F6B55;
+  --color-btn-text:#141B17;--color-btn-bg:#F8F5EF;--color-btn-border:#C9B89C;--color-btn-shadow:none;--color-btn-inset-shadow:none;--color-btn-hover-bg:#ECE4D6;--color-btn-hover-border:#C9B89C;--color-btn-active-bg:#ECE4D6;--color-btn-active-border:#C9B89C;--color-btn-selected-bg:#ECE4D6;
+  --color-btn-primary-text:#F8F5EF;--color-btn-primary-bg:#A84B2A;--color-btn-primary-border:#A84B2A;--color-btn-primary-shadow:none;--color-btn-primary-inset-shadow:none;--color-btn-primary-hover-bg:#8E3E22;--color-btn-primary-hover-border:#8E3E22;--color-btn-primary-selected-bg:#8E3E22;--color-btn-primary-selected-shadow:none;--color-btn-primary-disabled-text:#F8F5EF;--color-btn-primary-disabled-bg:#C98F79;--color-btn-primary-disabled-border:#C98F79;
+  --color-action-list-item-default-hover-bg:#ECE4D6;--color-segmented-control-bg:#ECE4D6;--color-segmented-control-button-bg:#F8F5EF;--color-segmented-control-button-selected-border:#C9B89C;
+  --color-fg-default:#141B17;--color-fg-muted:#5E5A50;--color-fg-subtle:#7A7468;
+  --color-canvas-default:#F8F5EF;--color-canvas-overlay:#F8F5EF;--color-canvas-inset:#F8F5EF;--color-canvas-subtle:#ECE4D6;
+  --color-border-default:#C9B89C;--color-border-muted:#ECE4D6;--color-neutral-muted:rgba(201,184,156,.35);
+  --color-accent-fg:#2F6B55;--color-accent-emphasis:#2F6B55;--color-accent-muted:rgba(47,107,85,.4);--color-accent-subtle:#E3EDE6;
+  --color-success-fg:#2F6B55;--color-attention-fg:#A84B2A;--color-attention-muted:rgba(168,75,42,.4);--color-attention-subtle:#F3E3DC;
+  --color-danger-fg:#A84B2A;--color-danger-muted:rgba(168,75,42,.4);--color-danger-subtle:#F3E3DC;
+  --color-primer-shadow-inset:none;--color-scale-gray-1:#ECE4D6;--color-scale-blue-1:#E3EDE6;
+  --color-social-reaction-bg-hover:#ECE4D6;--color-social-reaction-bg-reacted-hover:#E3EDE6;
+}
+main,.gsc-main{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;}
+.gsc-reactions-count,.gsc-comments-count h4,.gsc-header h4{font-family:Georgia,'Times New Roman',Times,serif;color:#1F3A30;}
+.gsc-comment-box,.gsc-comment>div{border-radius:6px;}
+.gsc-comment-box-textarea{background:#fff;}
