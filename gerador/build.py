@@ -91,7 +91,8 @@ CONTACT = """<div class="tfp-contato">
 
 DONATIONS = """<div class="tfp-pix">
 <h3>Apoie com PIX</h3>
-<p>Qualquer valor ajuda. A chave PIX será publicada aqui em breve.</p>
+<p>Qualquer valor ajuda. Você escolhe quanto quer apoiar: o link abre o QR Code e o código PIX "copia e cola" no Nubank, em nome de Tuany Flesch Pereira.</p>
+<p><a class="wp-block-button__link wp-element-button" href="https://nubank.com.br/cobrar/cexjj2/6b14242e-3a75-4c08-a969-0abc41de0f00" target="_blank" rel="noopener">Apoiar com PIX</a></p>
 </div>"""
 
 _sub_n = [0]
