@@ -262,6 +262,14 @@ h = h.replace('<div class="wp-block-query alignwide">', '<div class="wp-block-qu
 h = re.sub(r'(<h2 class="wp-block-heading has-text-align-center has-large-font-size">Receba as próximas escritas por e-mail</h2>\s*<p class="has-text-align-center">Envio apenas quando houver texto novo.</p>)',
            r"\1" + SUBSCRIBE.replace("{n}", "home").replace('<div class="tfp-assinar">','<div class="tfp-assinar" id="assinar">'), h)
 h = h.replace("<p></p>", "")
+# reorganização da página inicial: recentes primeiro, depois "por onde começar", temas como etiquetas
+G = '<div class="wp-block-group alignwide"'
+i1 = h.find(G); i2 = h.find(G, i1+1); i3 = h.find(G, i2+1); i4 = h.find('<div class="wp-block-group alignfull', i3)
+if min(i1, i2, i3, i4) > 0:
+    comecar, temas, recentes = h[i1:i2], h[i2:i3], h[i3:i4]
+    temas = temas.replace(G, G.replace('alignwide"', 'alignwide tfp-temas"'), 1)
+    h = h[:i1] + recentes + comecar + temas + h[i4:]
+h = h.replace('<p class="has-text-align-center">Envio apenas quando houver texto novo.</p>', '')
 write("/", layout("Tuany Flesch Pereira — Escritas em movimento: saúde, território e liberdade",
                   "Ensaios de Tuany Flesch Pereira, enfermeira e mestra em Saúde Coletiva, sobre saúde coletiva, justiça ambiental, território, cuidado e neurodiversidade.",
                   "/", f'<div class="entry-content page-inicio">{h}</div>', current="/", body_class="home"))

@@ -238,3 +238,12 @@ hr.wp-block-separator{border-top-width:2px}
 .wp-block-group:has(> .tfp-comecar) .wp-block-column h3 a::before{content:"";position:absolute;inset:0}
 .wp-block-group:has(> .tfp-comecar) .wp-block-column p{margin:0;color:#444}
 .tfp-comecar{margin-bottom:28px}
+/* Explore por tema: etiquetas compactas */
+.tfp-temas{padding-top:var(--wp--preset--spacing--40)!important;padding-bottom:var(--wp--preset--spacing--60)!important}
+.tfp-temas h2{font-size:clamp(20px,2.2vw,26px)!important;margin-bottom:16px}
+.tfp-temas .wp-block-columns{display:flex;flex-wrap:wrap;gap:12px!important}
+.tfp-temas .wp-block-column{flex:0 0 auto!important;width:auto!important}
+.tfp-temas .wp-block-column p{display:none}
+.tfp-temas .wp-block-column h3{margin:0;font-size:15px!important;font-family:Inter,sans-serif}
+.tfp-temas .wp-block-column h3 a{display:inline-block;padding:10px 20px;border:1px solid #2f6b4f;border-radius:999px;text-decoration:none;color:#1f3a2e;transition:background .2s,color .2s}
+.tfp-temas .wp-block-column h3 a:hover{background:#2f6b4f;color:#fff}
