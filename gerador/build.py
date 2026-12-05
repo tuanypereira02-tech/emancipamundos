@@ -155,7 +155,7 @@ NAV = [("Início", "/"), ("Escritas", "/escritas/"), ("Sobre", "/sobre/"),
 
 def nav_html(current, cls):
     li = "".join(f'<li><a href="{url(p)}"{" aria-current=page" if p == current else ""}>{esc(n)}</a></li>' for n, p in NAV)
-    btn = f'<li class="nav-assinar"><a class="wp-block-button__link wp-element-button" href="{url("/")}#assinar">Assinar</a></li>'
+    btn = "" if cls == "nav-footer" else f'<li class="nav-assinar"><a class="wp-block-button__link wp-element-button" href="{url("/")}#assinar">Assinar</a></li>'
     return f'<nav class="{cls}" aria-label="Navegação principal"><ul>{li}{btn}</ul></nav>'
 
 def header(current):
