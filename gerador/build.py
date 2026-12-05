@@ -154,6 +154,7 @@ def layout(title, desc, path, body, current=None, og_img=None, body_class="", og
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="follow.it-verification-code" content="5Z1UwAKR7AZD9BlBSlrW">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{canon}">
