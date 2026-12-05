@@ -122,7 +122,8 @@ NAV = [("Início", "/"), ("Escritas", "/escritas/"), ("Sobre", "/sobre/"),
 
 def nav_html(current, cls):
     li = "".join(f'<li><a href="{url(p)}"{" aria-current=page" if p == current else ""}>{esc(n)}</a></li>' for n, p in NAV)
-    return f'<nav class="{cls}" aria-label="Navegação principal"><ul>{li}</ul></nav>'
+    btn = f'<li class="nav-assinar"><a class="wp-block-button__link wp-element-button" href="{url("/")}#assinar">Assinar</a></li>'
+    return f'<nav class="{cls}" aria-label="Navegação principal"><ul>{li}{btn}</ul></nav>'
 
 def header(current):
     return f"""<header class="site-header"><div class="alignwide header-row">
@@ -224,7 +225,7 @@ h = clean(inicio["content"])
 # a consulta "Escritas recentes" (query block) é renderizada aqui
 h = h.replace('<div class="wp-block-query alignwide">', '<div class="wp-block-query alignwide">' + card_grid(posts[:3]), 1)
 h = re.sub(r'(<h2 class="wp-block-heading has-text-align-center has-large-font-size">Receba as próximas escritas por e-mail</h2>\s*<p class="has-text-align-center">Envio apenas quando houver texto novo.</p>)',
-           r"\1" + SUBSCRIBE.replace("{n}", "home"), h)
+           r"\1" + SUBSCRIBE.replace("{n}", "home").replace('<div class="tfp-assinar">','<div class="tfp-assinar" id="assinar">'), h)
 h = h.replace("<p></p>", "")
 write("/", layout("Tuany Flesch Pereira — Escritas em movimento: saúde, território e liberdade",
                   "Ensaios de Tuany Flesch Pereira, enfermeira e mestra em Saúde Coletiva, sobre saúde coletiva, justiça ambiental, território, cuidado e neurodiversidade.",

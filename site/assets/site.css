@@ -219,3 +219,10 @@ body{font-family:"Inter",sans-serif;font-size:16px;line-height:1.65}
 .tfp-assinar input{border-radius:0}
 .nav-main,.nav-footer{font-size:16px;line-height:1.3}
 hr.wp-block-separator{border-top-width:2px}
+/* ajustes após comparação com o original (05/12/2026) */
+.site-header{padding-top:25px;padding-bottom:25px}
+.nav-main ul,.nav-footer ul{align-items:center}
+.nav-main .nav-assinar a,.nav-footer .nav-assinar a{color:var(--wp--preset--color--theme-1);text-decoration:none;padding:15px 23px;border:1px solid var(--wp--preset--color--accent-2)}
+.nav-main .nav-assinar a:hover,.nav-footer .nav-assinar a:hover{color:var(--wp--preset--color--theme-1);background:var(--wp--preset--color--theme-4);border-color:var(--wp--preset--color--theme-4)}
+.tfp-artigo-cabecalho .wp-block-post-featured-image img{width:100%;aspect-ratio:4/3;object-fit:cover}
+#assinar{scroll-margin-top:2rem}
