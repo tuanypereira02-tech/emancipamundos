@@ -158,7 +158,7 @@ NAV = [("Início", "/"), ("Escritas", "/escritas/"), ("Sobre", "/sobre/"),
 
 def nav_html(current, cls):
     li = "".join(f'<li><a href="{url(p)}"{" aria-current=page" if p == current else ""}>{esc(n)}</a></li>' for n, p in NAV)
-    btn = "" if cls == "nav-footer" else f'<li class="nav-assinar"><a class="wp-block-button__link wp-element-button" href="{url("/")}#assinar">Assinar</a></li>'
+    btn = "" if cls == "nav-footer" else f'<li class="nav-assinar"><a class="wp-block-button__link wp-element-button" href="#assinar">Assinar</a></li>'
     return f'<nav class="{cls}" aria-label="Navegação principal"><ul>{li}{btn}</ul></nav>'
 
 def header(current):
@@ -175,6 +175,8 @@ def footer():
     return f"""<footer class="site-footer is-style-section-1"><div class="footer-inner">
 <h3 class="has-text-align-center">Tuany Flesch Pereira</h3>
 <p class="has-text-align-center">Saúde, território, ambiente, ciência, cultura e liberdade.</p>
+<div class="footer-assinar" id="assinar"><h4>Receba as próximas escritas por e‑mail</h4>
+{SUBSCRIBE.replace('{n}', 'rodape')}</div>
 <ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul>
 <p class="has-text-align-center"><a href="mailto:contato@emancipamundos.com">contato@emancipamundos.com</a></p>
 {nav_html(None, 'nav-footer')}
@@ -271,6 +273,7 @@ if min(i1, i2, i3, i4) > 0:
     temas = temas.replace(G, G.replace('alignwide"', 'alignwide tfp-temas"'), 1)
     h = h[:i1] + recentes + comecar + temas + h[i4:]
 h = h.replace('<p class="has-text-align-center">Envio apenas quando houver texto novo.</p>', '')
+h = re.sub(r'<div class="wp-block-group alignfull has-theme-2-background-color[^"]*"[^>]*>\s*<h2[^>]*>Receba as próximas escritas por e-mail</h2>.*?</form></div>\s*</div>', '', h, flags=re.S)
 write("/", layout("Tuany Flesch Pereira — Escritas em movimento: saúde, território e liberdade",
                   "Ensaios de Tuany Flesch Pereira, enfermeira e mestra em Saúde Coletiva, sobre saúde coletiva, justiça ambiental, território, cuidado e neurodiversidade.",
                   "/", f'<div class="entry-content page-inicio">{h}</div>', current="/", body_class="home"))
@@ -310,10 +313,6 @@ for p in posts:
 <div class="wp-block-post-content entry-content constrained">{clean(p['content'])}</div>
 <div class="tfp-sobre-autora"><p class="tfp-sa-titulo">Sobre a autora</p>
 <p><strong>Tuany Flesch Pereira</strong> é enfermeira há mais de 15 anos, mestra em Saúde Coletiva e especialista em Saúde da Família e em Terapia Intensiva. Escreve sobre saúde, território, ambiente, cuidado e neurodiversidade. <a href="{url('/sobre/')}">Conheça a trajetória</a> · <a href="https://www.instagram.com/tuanyfp/">Instagram</a></p></div>
-<div class="tfp-assinar-bloco constrained"><hr class="wp-block-separator is-style-wide">
-<h3 class="has-text-align-center">Receba as próximas escritas</h3>
-<p class="has-text-align-center tfp-assinar-sub">Assine gratuitamente para receber novos textos de Tuany Flesch Pereira por e-mail.</p>
-{SUBSCRIBE.replace('{n}', 'post')}</div>
 <section class="tfp-comentarios constrained" aria-label="Comentários"><h3>Comentários</h3>
 <script src="https://giscus.app/client.js" data-repo="tuanypereira02-tech/emancipamundos" data-repo-id="R_kgDORz1l4w" data-category="Announcements" data-category-id="DIC_kwDORz1l484DMvxU" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="pt" data-loading="lazy" crossorigin="anonymous" async></script>
 </section>"""

@@ -263,3 +263,10 @@ html,body{overflow-x:hidden}
 .site-footer svg{fill:#e9e4d8!important}
 .page-inicio > .wp-block-group.alignfull:last-child{padding-bottom:var(--wp--preset--spacing--50)!important}
 main + .site-footer, main{margin-bottom:0!important}
+.footer-assinar{max-width:520px;margin:28px auto 32px;text-align:left}
+.footer-assinar h4{text-align:center;font-family:Georgia,serif;font-weight:400;font-size:clamp(18px,2.2vw,22px);margin:0 0 14px;white-space:nowrap}
+@media(max-width:480px){.footer-assinar h4{white-space:normal}}
+.footer-assinar label{position:absolute;left:-9999px}
+.footer-assinar input{background:#fff!important;color:#222!important;border:0!important}
+.footer-assinar button{background:#a84a2b!important;color:#fff!important;border:0}
+.footer-assinar .tfp-aviso{font-size:13px;opacity:.85;text-align:center;margin-top:10px}
