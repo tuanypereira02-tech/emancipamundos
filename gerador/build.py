@@ -173,8 +173,6 @@ RSS = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path 
 
 def footer():
     return f"""<footer class="site-footer is-style-section-1"><div class="footer-inner">
-<h3 class="has-text-align-center">Tuany Flesch Pereira</h3>
-<p class="has-text-align-center">Saúde, território, ambiente, ciência, cultura e liberdade.</p>
 <div class="footer-assinar" id="assinar"><h4>Receba as próximas escritas por e‑mail</h4>
 {SUBSCRIBE.replace('{n}', 'rodape')}</div>
 <ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul>
