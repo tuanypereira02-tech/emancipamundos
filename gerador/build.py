@@ -173,9 +173,8 @@ RSS = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path 
 
 def footer():
     return f"""<footer class="site-footer is-style-section-1"><div class="footer-inner">
-<div class="footer-assinar" id="assinar"><h4>Receba as próximas escritas por e‑mail</h4>
+<div class="footer-assinar" id="assinar"><div class="footer-titulo"><h4>Receba as próximas escritas por e‑mail</h4><ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul></div>
 {SUBSCRIBE.replace('{n}', 'rodape')}</div>
-<ul class="social"><li><a href="https://www.instagram.com/tuanyfp/" aria-label="Instagram @tuanyfp">{IG}</a></li><li><a href="{url('/feed/')}" aria-label="RSS">{RSS}</a></li></ul>
 <p class="has-text-align-center"><a href="mailto:contato@emancipamundos.com">contato@emancipamundos.com</a></p>
 {nav_html(None, 'nav-footer')}
 <p class="has-text-align-center has-small-font-size">© Tuany Flesch Pereira</p>
