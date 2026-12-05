@@ -216,6 +216,7 @@ if os.path.exists(OUT):
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
 for a in ("site.css", "site.js"):
     shutil.copy(os.path.join(HERE, a), os.path.join(OUT, "assets", a))
+shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "assets", "fonts"), dirs_exist_ok=True)
 
 # Início
 inicio = pages["inicio"]
