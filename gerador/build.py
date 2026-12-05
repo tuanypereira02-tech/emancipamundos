@@ -101,6 +101,18 @@ CORRECOES = [
     # 05/12/2026 — linguagem antirracista: evitar "claro/clara" como sinônimo de positivo/evidente
     ("No papel, a proposta é clara.", "No papel, a proposta está explícita."),
     ("uma continuidade bastante clara", "uma continuidade bastante evidente"),
+    # 05/12/2026 — "O rap que ensina": tom de quem levanta ideias, não de quem traz respostas ou verdades
+    ("dizem algo que a formação em saúde, em geral, ainda não escuta.", "talvez digam algo que a formação em saúde ainda escuta pouco."),
+    ("Este texto desdobra esse mapa: por que o rap, por que letramento, por que história, por que resistência e por que decolonial. E, sobretudo, por que tudo isso importa para quem vai cuidar de gente.", "Este texto desdobra esse mapa sem pretender respostas definitivas: levanta ideias sobre o rap, o letramento, a história, a resistência e o decolonial, e sobre o que tudo isso pode dizer a quem vai cuidar de gente."),
+    (">Por que o rap na formação em saúde<", ">O rap na formação em saúde<"),
+    ("Ignorar essa produção é desperdiçar uma das mais ricas fontes de leitura do Brasil real.", "Deixar essa produção de fora talvez signifique abrir mão de uma rica fonte de leitura do Brasil real."),
+    ("O rap pratica há décadas aquilo que os manuais descrevem.", "Arrisco pensar que o rap pratica há décadas muito do que os manuais descrevem."),
+    (">Ensino decolonial não é trocar um cânone por outro<", ">Ensino decolonial: para além de trocar um cânone por outro<"),
+    ("é repetir a colonialidade com outra trilha sonora. Uma abordagem decolonial exige", "pode repetir a colonialidade com outra trilha sonora. Uma abordagem decolonial pede"),
+    ("O rap nacional é um caminho concreto para cumprir esses compromissos", "O rap nacional pode ser um caminho concreto para cumprir esses compromissos"),
+    ("Um profissional de saúde que aprende a escutar o rap aprende, antes de tudo, a escutar. Aprende que o sofrimento", "Imagino que um profissional de saúde que aprende a escutar o rap aprenda, antes de tudo, a escutar. Pode aprender que o sofrimento"),
+    ("Aprende que cuidado sem leitura de mundo vira prescrição, e que prescrição sem diálogo vira controle.", "E que cuidado sem leitura de mundo corre o risco de virar prescrição, assim como prescrição sem diálogo corre o risco de virar controle."),
+    ("precisa abrir espaço para quem narra o Brasil", "talvez precise abrir espaço para quem narra o Brasil"),
 ]
 
 def clean(h):
