@@ -107,6 +107,8 @@ DONATIONS = """<div class="tfp-pix">
 
 _sub_n = [0]
 # Correções de texto feitas depois da migração (aplicadas sobre a exportação do WordPress)
+import hashlib
+CSSV = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"site.css"),"rb").read()).hexdigest()[:8]
 CORRECOES = [
     ('<h2 class="wp-block-heading alignwide has-large-font-size">Por onde começar</h2>','<h2 class="wp-block-heading alignwide has-large-font-size tfp-comecar">Por onde começar</h2>'),
     # 05/12/2026 — linguagem antirracista: evitar "claro/clara" como sinônimo de positivo/evidente
@@ -200,7 +202,7 @@ def layout(title, desc, path, body, current=None, og_img=None, body_class="", og
 {img}
 <link rel="alternate" type="application/rss+xml" title="Tuany Flesch Pereira" href="{url('/feed/')}">
 <link rel="icon" href="{url('/wp-content/uploads/2026/09/Gato-negro-emblema.png')}">
-<link rel="stylesheet" href="{url('/assets/site.css')}">
+<link rel="stylesheet" href="{url('/assets/site.css')}?v={CSSV}">
 </head>
 <body class="{body_class}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
