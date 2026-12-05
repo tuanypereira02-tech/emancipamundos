@@ -96,7 +96,16 @@ DONATIONS = """<div class="tfp-pix">
 </div>"""
 
 _sub_n = [0]
+# Correções de texto feitas depois da migração (aplicadas sobre a exportação do WordPress)
+CORRECOES = [
+    # 05/12/2026 — linguagem antirracista: evitar "claro/clara" como sinônimo de positivo/evidente
+    ("No papel, a proposta é clara.", "No papel, a proposta está explícita."),
+    ("uma continuidade bastante clara", "uma continuidade bastante evidente"),
+]
+
 def clean(h):
+    for a, b in CORRECOES:
+        h = h.replace(a, b)
     def sub(_):
         _sub_n[0] += 1
         return SUBSCRIBE.replace("{n}", str(_sub_n[0]))
