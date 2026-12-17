@@ -135,6 +135,7 @@ CORRECOES = [
 def clean(h):
     for a, b in CORRECOES:
         h = h.replace(a, b)
+    h = h.replace("Deixar essa produção de fora talvez signifique abrir mão de uma rica fonte de leitura do Brasil real.</p>", "Deixar essa produção de fora talvez signifique abrir mão de uma rica fonte de leitura do Brasil real e da promoção da saúde que não vamos fazer com ele.</p>\n\n<p>Uma vez ouvi de uma trabalhadora:</p>\n<blockquote><p>“Passo o dia de pé na faxina, pego dois ônibus. Tu acha que eu quero andar na esteira? Descascar uma laranja, um abacaxi? É um pão com ovo, o que tem por ali, e deitar.”</p></blockquote>")
     def sub(_):
         _sub_n[0] += 1
         return SUBSCRIBE.replace("{n}", str(_sub_n[0]))
