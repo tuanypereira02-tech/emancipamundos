@@ -111,6 +111,7 @@ _sub_n = [0]
 import hashlib
 CSSV = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"site.css"),"rb").read()).hexdigest()[:8]
 CORRECOES = [
+    ('<p class="has-medium-font-size">Notas sobre rap nacional, historiografia, resistência e ensino decolonial na formação superior em saúde no Brasil.</p>', ''),
     ('<h2 class="wp-block-heading alignwide has-large-font-size">Por onde começar</h2>',''),
     # 05/12/2026 — linguagem antirracista: evitar "claro/clara" como sinônimo de positivo/evidente
     ("No papel, a proposta é clara.", "No papel, a proposta está explícita."),
@@ -182,6 +183,22 @@ def footer():
 </div></footer>"""
 
 def layout(title, desc, path, body, current=None, og_img=None, body_class="", og_type="website"):
+    page_style = """<style>
+/* Layout compacto exclusivo de O rap que ensina */
+.postid-317 main > .spacer-30{height:8px}
+.postid-317 .wp-block-post-title{margin-top:.5rem;margin-bottom:.65rem!important}
+.postid-317 .tfp-artigo-meta{margin-bottom:1rem!important}
+.postid-317 .tfp-artigo-cabecalho .wp-block-post-featured-image{width:100%;max-width:340px;margin:0 auto 1.25rem}
+.postid-317 .tfp-artigo-cabecalho .wp-block-post-featured-image img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.postid-317 .wp-block-post-content p{margin-bottom:.85em}
+.postid-317 .wp-block-post-content h2{margin-top:1.8rem!important;margin-bottom:.75rem!important}
+.postid-317 .wp-block-post-content h2::before{margin-bottom:.55rem}
+.postid-317 .wp-block-post-content h3{margin-top:1.4rem;margin-bottom:.6rem}
+.postid-317 .wp-block-post-content hr.wp-block-separator{margin:1.6rem auto}
+.postid-317 .tfp-sobre-autora{margin-top:20px;padding-block:16px}
+.postid-317 .tfp-comentarios{margin-bottom:28px;padding-top:1rem}
+.postid-317 .tfp-comentarios h3{margin-top:0}
+</style>""" if path == "/2026/12/05/rap-letramento-critico-formacao-saude/" else ""
     canon = SITE + path
     img = f'<meta property="og:image" content="{SITE}{og_img}">' if og_img else ""
     return f"""<!DOCTYPE html>
@@ -203,6 +220,7 @@ def layout(title, desc, path, body, current=None, og_img=None, body_class="", og
 <link rel="alternate" type="application/rss+xml" title="Tuany Flesch Pereira" href="{url('/feed/')}">
 <link rel="icon" href="{url('/wp-content/uploads/2026/09/Gato-negro-emblema.png')}">
 <link rel="stylesheet" href="{url('/assets/site.css')}?v={CSSV}">
+{page_style}
 </head>
 <body class="{body_class}">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
